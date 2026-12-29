@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CODE ART — Portrait Generator</title>
+<meta name="theme-color" content="#090a0e">
+<title>CODE ART — Portrait Studio</title>
 
 <style>
 * {
@@ -14,16 +15,17 @@
 body {
   margin: 0;
   background: #090a0e;
-  color: #f5f5f5;
+  color: #f5f5f7;
   font-family: Inter, Arial, sans-serif;
 }
 
 header {
-  padding: 22px 30px;
+  height: 72px;
+  padding: 0 30px;
   border-bottom: 1px solid #25262d;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 }
 
 .logo {
@@ -33,16 +35,17 @@ header {
 }
 
 .logo span {
-  color: #e6a77d;
+  color: #d9a17c;
 }
 
 .version {
-  font-size: 12px;
+  font-size: 11px;
   color: #888;
+  letter-spacing: 1px;
 }
 
 main {
-  max-width: 1250px;
+  max-width: 1350px;
   margin: auto;
   padding: 35px 22px;
 }
@@ -53,34 +56,35 @@ h1 {
 }
 
 .subtitle {
-  color: #93939e;
-  margin-bottom: 32px;
+  color: #92929e;
+  margin-bottom: 30px;
+  line-height: 1.6;
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 310px minmax(0, 1fr);
   gap: 20px;
 }
 
-.panel,
-.preview {
+.panel {
   background: #13141a;
   border: 1px solid #292a33;
-  border-radius: 15px;
+  border-radius: 14px;
   padding: 22px;
+  height: fit-content;
 }
 
 .panel h3 {
-  font-size: 14px;
-  letter-spacing: 1px;
+  font-size: 13px;
+  letter-spacing: 1.5px;
   margin: 0 0 22px;
 }
 
 label {
   display: block;
-  font-size: 13px;
-  color: #b6b6c0;
+  color: #b5b5c0;
+  font-size: 12px;
   margin: 20px 0 9px;
 }
 
@@ -88,8 +92,8 @@ input[type=file],
 select {
   width: 100%;
   padding: 11px;
-  background: #20212a;
   border: 1px solid #343540;
+  background: #20212a;
   color: white;
   border-radius: 8px;
 }
@@ -100,44 +104,50 @@ input[type=range] {
 }
 
 .value {
-  font-size: 12px;
-  color: #999;
+  color: #92929c;
+  font-size: 11px;
   margin-top: 5px;
 }
 
 button {
   width: 100%;
   padding: 14px;
-  margin-top: 16px;
-  border: 0;
-  border-radius: 8px;
-  background: #d6a17d;
+  margin-top: 15px;
+  background: #d9a17c;
   color: #17120f;
+  border: none;
+  border-radius: 8px;
   font-weight: 800;
   cursor: pointer;
 }
 
 button.secondary {
   background: #252630;
-  color: white;
   border: 1px solid #3a3b46;
+  color: white;
 }
 
-button:hover {
-  opacity: .85;
+button:disabled {
+  opacity: .5;
+  cursor: wait;
 }
 
 .preview {
+  background: #07080b;
+  border: 1px solid #292a33;
+  border-radius: 14px;
+  padding: 15px;
   min-width: 0;
-  background: #08090c;
+  overflow: hidden;
 }
 
 .preview-top {
   display: flex;
   justify-content: space-between;
-  color: #999;
-  font-size: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  color: #92929c;
+  font-size: 11px;
+  margin-bottom: 15px;
 }
 
 #canvas {
@@ -145,19 +155,29 @@ button:hover {
   width: 100%;
   height: auto;
   background: #050505;
-  border-radius: 5px;
 }
 
 .status {
+  color: #999;
   font-size: 12px;
-  color: #92929c;
-  margin-top: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+
+.tip {
+  margin-top: 20px;
+  padding: 13px;
+  background: #1d1b20;
+  border-left: 3px solid #d9a17c;
+  border-radius: 5px;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 @media(max-width: 760px) {
   header {
-    padding: 18px;
+    padding: 0 16px;
   }
 
   main {
@@ -167,6 +187,10 @@ button:hover {
   .workspace {
     grid-template-columns: 1fr;
   }
+
+  .panel {
+    padding: 18px;
+  }
 }
 </style>
 </head>
@@ -175,43 +199,50 @@ button:hover {
 
 <header>
   <div class="logo">CODE<span>ART</span></div>
-  <div class="version">PORTRAIT ENGINE 2.0</div>
+  <div class="version">PORTRAIT ENGINE 3.0</div>
 </header>
 
 <main>
 
-<h1>Transform your <span style="color:#d6a17d">image.</span></h1>
+<h1>Transform your <span style="color:#d9a17c">image.</span></h1>
 
 <p class="subtitle">
-Turn your photography into a digital artwork made of programming code.
+A photographic portrait reconstructed with real programming syntax.
 </p>
 
 <div class="workspace">
 
 <section class="panel">
 
-<h3>CONFIGURATION</h3>
+<h3>PORTRAIT CONFIGURATION</h3>
 
-<label>YOUR PHOTOGRAPH</label>
+<label>01 — PHOTOGRAPH</label>
 <input type="file" id="upload" accept="image/*">
 
-<label>CODE DENSITY</label>
-<input type="range" id="density" min="100" max="300" value="220">
+<label>02 — CODE DENSITY</label>
+<input type="range" id="density" min="100" max="320" value="220">
 <div class="value" id="densityValue">220 columns</div>
 
-<label>FONT SIZE</label>
-<input type="range" id="fontSize" min="5" max="11" value="7">
+<label>03 — CHARACTER SIZE</label>
+<input type="range" id="fontSize" min="5" max="12" value="7">
 <div class="value" id="fontValue">7 px</div>
 
-<label>CONTRAST</label>
-<input type="range" id="contrast" min="70" max="160" value="110">
+<label>04 — CONTRAST</label>
+<input type="range" id="contrast" min="70" max="170" value="110">
 <div class="value" id="contrastValue">110%</div>
 
-<label>COLOR MODE</label>
+<label>05 — COLOR TREATMENT</label>
 <select id="palette">
-  <option value="original">Original — Photo colors</option>
-  <option value="vibrant">Original — Vibrant</option>
-  <option value="cinematic">Cinematic — Warm and cool</option>
+  <option value="photo">Original photographic colors</option>
+  <option value="syntax" selected>Photo + code syntax</option>
+  <option value="cinematic">Cinematic photographic</option>
+</select>
+
+<label>06 — CODE LANGUAGE</label>
+<select id="language">
+  <option value="javascript">JavaScript</option>
+  <option value="python">Python</option>
+  <option value="mixed">Mixed programming</option>
 </select>
 
 <button id="generate">GENERATE PORTRAIT</button>
@@ -224,13 +255,17 @@ DOWNLOAD PNG
 Waiting for photograph...
 </div>
 
+<div class="tip">
+For a more recognizable face, use a well-lit photograph and avoid excessive contrast.
+</div>
+
 </section>
 
 <section class="preview">
 
 <div class="preview-top">
-<span>● LIVE RENDER</span>
-<span>CODE_ART.JS</span>
+<span>● RENDER PREVIEW</span>
+<span id="dimensions">CODE_ART.JS</span>
 </div>
 
 <canvas id="canvas"></canvas>
@@ -249,119 +284,378 @@ const ctx = canvas.getContext("2d");
 let photo = null;
 let rendered = false;
 
-const codeLines = [
-"const image = await loadImage();",
-"function renderPixel(pixel) {",
-"const color = pixel.rgb;",
-"return process(color);",
-"let brightness = calculate();",
-"if (brightness > 120) {",
-"const result = render();",
-"return result;",
-"} else { continue; }",
-"const canvas = document.querySelector();",
-"async function generateArt() {",
-"let value = pixels[index];",
-"const data = image.data;",
-"for (let i = 0; i < pixels.length; i++) {",
-"console.log('Rendering image');",
-"const output = createCanvas();",
-"function calculateContrast() {",
-"return Math.max(0, value);",
-"const width = window.innerWidth;",
-"let color = '#ffffff';",
-"const pixels = getImageData();",
-"export default function App() {",
-"const state = useState(true);",
-"await Promise.resolve();",
-"const imageData = ctx.getImageData();",
-"let scale = Math.round(value);",
-"function mapColor(rgb) {",
-"const result = pixel * scale;",
-"return { x, y, color };",
-"const element = document.createElement();",
-"if (image.loaded) render();",
-"let opacity = 0.85;",
-"const gradient = createGradient();",
-"const output = generatePortrait();",
-"const shadow = calculateShadow();",
-"const texture = image.getTexture();",
-"const result = await renderImage();"
+// ------------------------------------
+// REAL PROGRAMMING SOURCE MATERIAL
+// ------------------------------------
+
+const javascriptCode = [
+"import React, { useState, useEffect } from 'react';",
+"const canvas = document.querySelector('#portrait');",
+"function renderImage(image, settings) {",
+"    const pixels = image.getImageData();",
+"    const brightness = calculateBrightness(pixels);",
+"    return processImage(brightness, settings);",
+"}",
+"",
+"async function generatePortrait() {",
+"    const image = await loadImage(source);",
+"    const context = canvas.getContext('2d');",
+"    const result = await render(image);",
+"    return result;",
+"}",
+"",
+"const settings = {",
+"    width: 1920,",
+"    height: 1080,",
+"    contrast: 1.2,",
+"    quality: 'high',",
+"    format: 'image/png'",
+"};",
+"",
+"function calculateBrightness(r, g, b) {",
+"    return 0.299*r + 0.587*g + 0.114*b;",
+"}",
+"",
+"if (image.loaded && canvas.ready) {",
+"    renderPortrait(image, settings);",
+"}",
+"",
+"class ImageProcessor {",
+"    constructor(width, height) {",
+"        this.width = width;",
+"        this.height = height;",
+"    }",
+"    process(pixel) {",
+"        return this.calculate(pixel);",
+"    }",
+"}",
+"",
+"const output = await generatePortrait();",
+"console.log('Rendering completed');",
+"export default ImageProcessor;",
+"// Processing image data...",
+"// Applying color correction...",
+"let index = 0;",
+"for (const pixel of imageData) {",
+"    const color = normalize(pixel);",
+"    context.fillStyle = color;",
+"    index++;",
+"}",
+"const result = { success: true };",
+"return JSON.stringify(result);",
+"",
+"const gradient = context.createLinearGradient(0, 0, 500, 0);",
+"gradient.addColorStop(0, '#1e1e2e');",
+"gradient.addColorStop(1, '#ff784b');",
+"const response = await fetch('/api/image');",
+"const data = await response.json();",
+"try { await renderFrame(data); } catch (error) {",
+"    console.error('Render failed', error);",
+"}"
 ];
 
-// Cores baseadas na fotografia original
-function getColor(r, g, b, brightness, mode) {
+const pythonCode = [
+"import numpy as np",
+"from PIL import Image",
+"from pathlib import Path",
+"",
+"def process_image(image, settings):",
+"    pixels = np.array(image)",
+"    height, width = pixels.shape[:2]",
+"    brightness = calculate_brightness(pixels)",
+"    return apply_contrast(brightness, settings)",
+"",
+"class PortraitRenderer:",
+"    def __init__(self, width, height):",
+"        self.width = width",
+"        self.height = height",
+"        self.quality = 'high'",
+"",
+"    def render(self, image):",
+"        result = process_image(image, self.settings)",
+"        return result",
+"",
+"def calculate_brightness(pixels):",
+"    return np.mean(pixels, axis=2)",
+"",
+"def normalize(value, minimum=0, maximum=255):",
+"    return max(minimum, min(maximum, value))",
+"",
+"image = Image.open('portrait.jpg').convert('RGB')",
+"image = image.resize((1920, 1080))",
+"pixels = np.asarray(image)",
+"result = process_image(image, settings)",
+"print('Rendering completed')",
+"",
+"for index, pixel in enumerate(pixels):",
+"    color = tuple(pixel)",
+"    output[index] = normalize(color)",
+"",
+"if image is not None:",
+"    renderer = PortraitRenderer(1920, 1080)",
+"    renderer.render(image)",
+"",
+"settings = {",
+"    'contrast': 1.2,",
+"    'quality': 'high',",
+"    'format': 'PNG',",
+"}",
+"",
+"output_path = Path('output/portrait.png')",
+"output_path.parent.mkdir(exist_ok=True)",
+"image.save(output_path)",
+"print('File successfully exported')",
+"",
+"try:",
+"    result = process_image(image, settings)",
+"except Exception as error:",
+"    print(f'Error: {error}')",
+"",
+"def create_gradient(start, end, steps):",
+"    return np.linspace(start, end, steps)"
+];
 
-if (mode === "original") {
-  return `rgb(${r},${g},${b})`;
+const cssCode = [
+":root {",
+"    --background: #08090e;",
+"    --foreground: #f5f5f7;",
+"    --accent: #d9a17c;",
+"    --surface: #13141a;",
+"}",
+"",
+"* { box-sizing: border-box; }",
+"",
+"body {",
+"    margin: 0;",
+"    background: var(--background);",
+"    color: var(--foreground);",
+"    font-family: Inter, sans-serif;",
+"}",
+"",
+".portrait-container {",
+"    display: grid;",
+"    grid-template-columns: 300px 1fr;",
+"    gap: 24px;",
+"    padding: 32px;",
+"}",
+"",
+".preview {",
+"    overflow: hidden;",
+"    border-radius: 12px;",
+"    background: #050505;",
+"    border: 1px solid #292a33;",
+"}",
+"",
+".code-output {",
+"    font-family: 'JetBrains Mono', monospace;",
+"    font-size: 8px;",
+"    line-height: 1.4;",
+"    white-space: pre;",
+"}",
+"",
+"@media (max-width: 760px) {",
+"    .portrait-container {",
+"        grid-template-columns: 1fr;",
+"    }",
+"}",
+"",
+"button:hover { opacity: .85; }",
+"input:focus { outline: 2px solid var(--accent); }"
+];
+
+const codeSets = {
+  javascript: javascriptCode,
+  python: pythonCode,
+  mixed: [...javascriptCode, ...pythonCode, ...cssCode]
+};
+
+// ------------------------------------
+// SYNTAX COLOR CLASSIFICATION
+// ------------------------------------
+
+const keywords = new Set([
+"const","let","var","function","return","if","else",
+"for","while","async","await","class","new","this",
+"import","from","export","default","true","false",
+"null","undefined","try","catch","throw","finally",
+"break","continue","switch","case","def","class",
+"self","in","not","and","or","with","as","pass",
+"lambda","print","return","import","yield","except",
+"try","raise"
+]);
+
+function syntaxColor(line, position) {
+
+const prefix = line.slice(0, position);
+
+const commentIndex = line.indexOf("//");
+const pythonComment = line.indexOf("#");
+
+if (
+(commentIndex >= 0 && position >= commentIndex) ||
+(pythonComment >= 0 && position >= pythonComment &&
+line.trimStart().startsWith("#"))
+) {
+return "#89929c";
 }
 
-if (mode === "vibrant") {
+// Determine whether current character is inside a string.
+let quote = null;
+let escaped = false;
 
-  const saturation = 1.18;
-  const gray = brightness * 255;
+for (let i = 0; i <= position; i++) {
+const ch = line[i];
 
-  r = Math.max(0, Math.min(255,
-    gray + (r - gray) * saturation
-  ));
+if (escaped) {
+escaped = false;
+continue;
+}
 
-  g = Math.max(0, Math.min(255,
-    gray + (g - gray) * saturation
-  ));
+if (ch === "\\" && quote) {
+escaped = true;
+continue;
+}
 
-  b = Math.max(0, Math.min(255,
-    gray + (b - gray) * saturation
-  ));
+if (!quote && (ch === "'" || ch === '"' || ch === "`")) {
+quote = ch;
+} else if (quote === ch) {
+quote = null;
+}
+}
 
-  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+if (quote) return "#b9d89c";
+
+// Find the token containing this character.
+const matches = [...line.matchAll(
+/[A-Za-z_$][\w$]*|\b\d+(?:\.\d+)?\b/g
+)];
+
+for (const match of matches) {
+
+const start = match.index;
+const end = start + match[0].length;
+
+if (position >= start && position < end) {
+
+const word = match[0];
+const next = line.slice(end).trimStart();
+
+if (keywords.has(word)) return "#c792ea";
+
+if (/^\d/.test(word)) return "#f2b879";
+
+if (next.startsWith("(")) return "#82aaff";
+
+if (/^[A-Z]/.test(word)) return "#ffcb8b";
+
+return "#d7dae0";
+}
+}
+
+if ("{}[]();,.".includes(line[position])) {
+return "#b0b5bd";
+}
+
+if ("=+-*/<>!".includes(line[position])) {
+return "#e4a0a0";
+}
+
+return "#d7dae0";
+}
+
+// ------------------------------------
+// COLOR TREATMENT
+// ------------------------------------
+
+function blend(photoColor, syntax, amount) {
+
+return [
+Math.round(photoColor[0] * (1 - amount) + syntax[0] * amount),
+Math.round(photoColor[1] * (1 - amount) + syntax[1] * amount),
+Math.round(photoColor[2] * (1 - amount) + syntax[2] * amount)
+];
+}
+
+function hexToRgb(hex) {
+
+const value = hex.replace("#", "");
+
+return [
+parseInt(value.slice(0,2),16),
+parseInt(value.slice(2,4),16),
+parseInt(value.slice(4,6),16)
+];
+}
+
+function getFinalColor(r, g, b, syntax, mode) {
+
+if (mode === "photo") {
+return `rgb(${r},${g},${b})`;
+}
+
+const original = [r,g,b];
+
+if (mode === "syntax") {
+
+const syntaxRGB = hexToRgb(syntax);
+
+const result = blend(original, syntaxRGB, 0.34);
+
+return `rgb(${result[0]},${result[1]},${result[2]})`;
 }
 
 if (mode === "cinematic") {
 
-  const warm = brightness > 0.55;
+const gray = (r * .299 + g * .587 + b * .114);
 
-  if (warm) {
-    return `rgb(
-      ${Math.min(255, r + 15)},
-      ${Math.min(255, g + 5)},
-      ${Math.max(0, b - 12)}
-    )`;
-  }
+const result = [
+Math.max(0, Math.min(255, gray + (r-gray)*1.12 + 5)),
+Math.max(0, Math.min(255, gray + (g-gray)*1.08)),
+Math.max(0, Math.min(255, gray + (b-gray)*1.12 + 4))
+];
 
-  return `rgb(
-    ${Math.max(0, r - 8)},
-    ${Math.min(255, g + 4)},
-    ${Math.min(255, b + 18)}
-  )`;
+return `rgb(${result.map(Math.round).join(",")})`;
 }
 
 return `rgb(${r},${g},${b})`;
 }
 
-// Carregar fotografia
-upload.addEventListener("change", function(e) {
+// ------------------------------------
+// LOAD PHOTO
+// ------------------------------------
 
-const file = e.target.files[0];
+upload.addEventListener("change", event => {
+
+const file = event.target.files[0];
 
 if (!file) return;
 
+if (!file.type.startsWith("image/")) {
+alert("Please select a valid image.");
+return;
+}
+
 const reader = new FileReader();
 
-reader.onload = function(event) {
+reader.onload = event => {
 
-const img = new Image();
+const image = new Image();
 
-img.onload = function() {
+image.onload = () => {
 
-photo = img;
+photo = image;
 rendered = false;
 
 document.getElementById("status").textContent =
-"Photograph loaded successfully. Ready to render.";
+"Photograph loaded. Ready to render.";
 
 };
 
-img.src = event.target.result;
+image.onerror = () => {
+alert("Unable to open this photograph.");
+};
+
+image.src = event.target.result;
 
 };
 
@@ -369,39 +663,65 @@ reader.readAsDataURL(file);
 
 });
 
-// Atualizar controles
-document.getElementById("density").addEventListener("input", e => {
+// ------------------------------------
+// CONTROLS
+// ------------------------------------
+
+document.getElementById("density").addEventListener("input", event => {
 document.getElementById("densityValue").textContent =
-e.target.value + " columns";
+event.target.value + " columns";
 });
 
-document.getElementById("fontSize").addEventListener("input", e => {
+document.getElementById("fontSize").addEventListener("input", event => {
 document.getElementById("fontValue").textContent =
-e.target.value + " px";
+event.target.value + " px";
 });
 
-document.getElementById("contrast").addEventListener("input", e => {
+document.getElementById("contrast").addEventListener("input", event => {
 document.getElementById("contrastValue").textContent =
-e.target.value + "%";
+event.target.value + "%";
 });
 
-// Gerar retrato
-document.getElementById("generate").addEventListener("click", function() {
+// ------------------------------------
+// GENERATE CODE PORTRAIT
+// ------------------------------------
+
+document.getElementById("generate").addEventListener("click", () => {
 
 if (!photo) {
 alert("Please upload a photograph first.");
 return;
 }
 
-const density = Number(document.getElementById("density").value);
-const font = Number(document.getElementById("fontSize").value);
-const contrast = Number(document.getElementById("contrast").value) / 100;
+const button = document.getElementById("generate");
+
+button.disabled = true;
+button.textContent = "RENDERING...";
+
+setTimeout(() => {
+
+try {
+
+const columns = Number(
+document.getElementById("density").value
+);
+
+const font = Number(
+document.getElementById("fontSize").value
+);
+
+const contrast = Number(
+document.getElementById("contrast").value
+) / 100;
+
 const mode = document.getElementById("palette").value;
 
-const cellWidth = font * 0.62;
-const cellHeight = font * 1.5;
+const language = document.getElementById("language").value;
 
-const columns = density;
+const code = codeSets[language];
+
+const cellWidth = font * 0.62;
+const cellHeight = font * 1.55;
 
 const rows = Math.max(1, Math.round(
 columns * photo.height / photo.width *
@@ -417,7 +737,9 @@ const sampleCtx = sample.getContext("2d", {
 willReadFrequently: true
 });
 
-sampleCtx.drawImage(photo, 0, 0, columns, rows);
+sampleCtx.drawImage(
+photo, 0, 0, columns, rows
+);
 
 const pixels = sampleCtx.getImageData(
 0, 0, columns, rows
@@ -432,50 +754,61 @@ ctx.fillRect(0, 0, canvas.width, canvas.height);
 ctx.font = `bold ${font}px monospace`;
 ctx.textBaseline = "top";
 
+let codeIndex = 0;
+
+// Every row is built from real source code lines.
 for (let y = 0; y < rows; y++) {
+
+let sourceLine = code[codeIndex % code.length];
+
+codeIndex++;
+
+// Fill the full row using complete code fragments,
+// instead of cutting random fragments out of words.
+while (sourceLine.length < columns) {
+
+const nextLine = code[codeIndex % code.length];
+
+sourceLine += "    " + nextLine;
+
+codeIndex++;
+
+}
+
+sourceLine = sourceLine.slice(0, columns);
 
 for (let x = 0; x < columns; x++) {
 
-const i = (y * columns + x) * 4;
+const pixelIndex = (y * columns + x) * 4;
 
-const r = pixels[i];
-const g = pixels[i + 1];
-const b = pixels[i + 2];
+const r = pixels[pixelIndex];
+const g = pixels[pixelIndex + 1];
+const b = pixels[pixelIndex + 2];
 
 let brightness = (
-0.299 * r +
-0.587 * g +
-0.114 * b
+0.299*r + 0.587*g + 0.114*b
 ) / 255;
 
 brightness = Math.max(0, Math.min(1,
 (brightness - 0.5) * contrast + 0.5
 ));
 
-const color = getColor(
-r, g, b, brightness, mode
+// Keep the source text recognizable while using
+// the photograph's pixel colors for the portrait.
+const syntax = syntaxColor(sourceLine, x);
+
+const color = getFinalColor(
+r, g, b, syntax, mode
 );
 
-// Alternar trechos de programação
-const line = codeLines[
-(x * 17 + y * 31) % codeLines.length
-];
-
-const fragmentLength = brightness < 0.3 ? 5 :
-brightness < 0.65 ? 8 : 12;
-
-const start = (x * 3 + y * 7) %
-Math.max(1, line.length - fragmentLength);
-
-const fragment = line.substring(
-start,
-start + fragmentLength
-);
+// Darken text in very dark areas and brighten
+// it slightly in highlights to preserve facial shape.
+ctx.globalAlpha = 0.48 + brightness * 0.52;
 
 ctx.fillStyle = color;
 
 ctx.fillText(
-fragment,
+sourceLine[x],
 x * cellWidth,
 y * cellHeight
 );
@@ -484,18 +817,44 @@ y * cellHeight
 
 }
 
+ctx.globalAlpha = 1;
+
 rendered = true;
 
+document.getElementById("dimensions").textContent =
+`${columns} × ${rows} CODE CELLS`;
+
 document.getElementById("status").textContent =
-`Completed! ${columns} × ${rows} code cells rendered.`;
+`Completed successfully. ${columns} columns and ${rows} rows rendered.`;
+
+} catch (error) {
+
+console.error(error);
+
+document.getElementById("status").textContent =
+"Rendering error: " + error.message;
+
+alert("Could not render the portrait. Try reducing the density.");
+
+} finally {
+
+button.disabled = false;
+button.textContent = "GENERATE PORTRAIT";
+
+}
+
+}, 50);
 
 });
 
-// Baixar resultado
-document.getElementById("download").addEventListener("click", function() {
+// ------------------------------------
+// DOWNLOAD HIGH QUALITY PNG
+// ------------------------------------
+
+document.getElementById("download").addEventListener("click", () => {
 
 if (!rendered) {
-alert("Generate your portrait first.");
+alert("Generate a portrait first.");
 return;
 }
 
