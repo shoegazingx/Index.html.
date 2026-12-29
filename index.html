@@ -219,6 +219,10 @@ Turn photographs into detailed portraits made entirely of programming characters
 <input type="range" id="contrast" min="70" max="180" value="115">
 <div class="value" id="contrastValue">115%</div>
 
+<label>IMAGE BRIGHTNESS</label>
+<input type="range" id="lighten" min="90" max="170" value="135">
+<div class="value" id="lightenValue">135%</div>
+
 <label>CODE DENSITY</label>
 <input type="range" id="density" min="50" max="150" value="100">
 <div class="value" id="densityValue">100%</div>
@@ -359,9 +363,16 @@ function render(){
  const size = Number(document.getElementById("size").value);
  const columns = Number(document.getElementById("detail").value);
  const contrast = Number(document.getElementById("contrast").value) / 100;
+ const brightnessBoost = Number(document.getElementById("lighten").value) / 100;
  const density = Number(document.getElementById("density").value) / 100;
  const palette = document.getElementById("palette").value;
  const background = document.getElementById("background").value;
+
+ // Lift shadows with gamma correction while keeping the photo's hue.
+ const gamma = 1 / brightnessBoost;
+ const liftChannel = value => Math.round(
+   255 * Math.pow(Math.max(0, value) / 255, gamma)
+ );
 
  const sourceRows = [
   "const image = await loadImage(source);",
@@ -410,7 +421,7 @@ function render(){
  const aspect = photo.height / photo.width;
  const rows = Math.max(1, Math.round(
    columns * aspect * 0.62 / 1.35
- ));
+  ));
 
  const cellW = size * 0.62;
  const cellH = size * 1.35;
@@ -427,8 +438,8 @@ function render(){
 
  if (background === "photo") {
    ctx.save();
-   ctx.globalAlpha = 0.18;
-   ctx.filter = "brightness(0.28) saturate(0.70)";
+   ctx.globalAlpha = 0.28;
+   ctx.filter = "brightness(0.48) saturate(0.82)";
    ctx.drawImage(photo, 0, 0, width, height);
    ctx.restore();
  }
@@ -464,9 +475,14 @@ function render(){
    for (let x = 0; x < columns; x++) {
 
      const i = (y * columns + x) * 4;
-     const r = pixels[i];
-     const g = pixels[i + 1];
-     const b = pixels[i + 2];
+     const rawR = pixels[i];
+     const rawG = pixels[i + 1];
+     const rawB = pixels[i + 2];
+
+     // Brighten the RGB channels, not just the text opacity.
+     const r = liftChannel(rawR);
+     const g = liftChannel(rawG);
+     const b = liftChannel(rawB);
 
      let light = brightness(r, g, b);
      light = Math.max(0, Math.min(
@@ -475,19 +491,23 @@ function render(){
 
      const normalized = light / 255;
 
-     // One source-code character per fixed-width cell keeps
-     // the portrait aligned and prevents overlapping tokens.
+     // Keep code letters where possible; replace source indentation
+     // with a luminance glyph so highlights don't disappear as blanks.
      let character = sourceLine[x % sourceLine.length] || " ";
 
-     const blankThreshold = Math.max(0.015, 0.17 - density * 0.0012);
+     if (character === " " && normalized > (0.035 + (1-density)*0.10)) {
+       const glyphIndex = Math.max(
+         1,
+         Math.min(glyphRamp.length - 1,
+           Math.floor(normalized * (glyphRamp.length - 1))
+         )
+       );
+       character = glyphRamp[glyphIndex];
+     }
 
-     if (normalized < blankThreshold) {
-       character = " ";
-     } else if (normalized < 0.28 && character.trim() === "") {
-       character = glyphRamp[
-         Math.max(1, Math.floor(normalized * (glyphRamp.length - 1)))
-       ];
-     } else if (character === " " && normalized > 0.50) {
+     // Retain a small number of truly dark pixels, but don't erase
+     // most of the face as the previous renderer did.
+     if (normalized < 0.025) {
        character = " ";
      }
 
@@ -496,28 +516,22 @@ function render(){
        Math.min(0.99, normalized)
      );
 
-     // The photo remains the dominant color source.
-     // Sparse syntax accents give it a programming-text look.
+     // Restrained syntax-color accents, blended with the photo.
      if (palette === "original" && character.trim() !== "" &&
-         (/[{}()[\];=<>]/.test(character))) {
-       color = syntaxColors[(x + y) % syntaxColors.length];
-       const tint = 0.10;
-       const match = color.match(/^#([0-9a-f]{6})$/i);
-       if (match) {
-         const hex = match[1];
-         const sr = parseInt(hex.slice(0,2),16);
-         const sg = parseInt(hex.slice(2,4),16);
-         const sb = parseInt(hex.slice(4,6),16);
-         const rr = Math.round(r * (1-tint) + sr * tint);
-         const gg = Math.round(g * (1-tint) + sg * tint);
-         const bb = Math.round(b * (1-tint) + sb * tint);
-         color = `rgb(${rr},${gg},${bb})`;
-       }
+         /[{}()[\];=<>]/.test(character)) {
+       const syntax = syntaxColors[(x + y) % syntaxColors.length];
+       const hex = syntax.slice(1);
+       const sr = parseInt(hex.slice(0,2),16);
+       const sg = parseInt(hex.slice(2,4),16);
+       const sb = parseInt(hex.slice(4,6),16);
+       const tint = 0.16;
+       color = `rgb(${Math.round(r*(1-tint)+sr*tint)},${Math.round(g*(1-tint)+sg*tint)},${Math.round(b*(1-tint)+sb*tint)})`;
      }
 
+     // Stronger minimum opacity makes shadow details readable.
      ctx.globalAlpha = character.trim() === ""
        ? 0
-       : 0.30 + normalized * 0.70;
+       : 0.68 + normalized * 0.32;
 
      ctx.fillStyle = color;
      ctx.fillText(character, x * cellW, y * cellH);
@@ -528,7 +542,7 @@ function render(){
  rendered = true;
 
  document.getElementById("status").textContent =
-   `Portrait rendered · ${columns} columns × ${rows} rows · ${palette} palette · PNG ready`;
+   `Brighter portrait · ${columns} columns × ${rows} rows · brightness ${Math.round(brightnessBoost*100)}% · PNG ready`;
 }
 
 document.getElementById("photo").addEventListener(
@@ -629,6 +643,10 @@ document.getElementById("contrast").oninput=e=>{
 
 document.getElementById("density").oninput=e=>{
  update("densityValue",e.target.value,"%");
+};
+
+document.getElementById("lighten").oninput=e=>{
+ update("lightenValue",e.target.value,"%");
 };
 
 ["palette","background"].forEach(id=>{
