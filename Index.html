@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODE ART — Portrait Generator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #08090c;
+  color: #fff;
+  font-family: Inter, Arial, sans-serif;
+}
+
+header {
+  padding: 25px;
+  border-bottom: 1px solid #25252c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span { color: #ff784b; }
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 20px;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 52px);
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #92929d;
+  margin-bottom: 30px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: #121319;
+  border: 1px solid #282933;
+  padding: 22px;
+  border-radius: 15px;
+}
+
+.panel h3 {
+  margin-top: 0;
+  font-size: 15px;
+}
+
+label {
+  display: block;
+  margin: 20px 0 8px;
+  color: #b5b5c0;
+  font-size: 13px;
+}
+
+input[type=file] {
+  width: 100%;
+  font-size: 12px;
+  color: #aaa;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #ff784b;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  background: #ff784b;
+  color: #111;
+  font-weight: 800;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #242630;
+  color: white;
+}
+
+button:hover { opacity: .85; }
+
+.preview {
+  background: #050505;
+  border: 1px solid #282933;
+  border-radius: 15px;
+  padding: 15px;
+  min-width: 0;
+}
+
+.preview-top {
+  display: flex;
+  justify-content: space-between;
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+
+#canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #050505;
+}
+
+.status {
+  color: #888;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+@media(max-width:750px) {
+  .workspace { grid-template-columns: 1fr; }
+  main { padding: 20px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">CODE<span>ART</span></div>
+  <div style="font-size:12px;color:#888">PORTRAIT ENGINE v1.0</div>
+</header>
+
+<main>
+
+<h1>Transform your <span style="color:#ff784b">image.</span></h1>
+
+<p class="subtitle">
+Create artistic portraits using thousands of lines of programming code.
+</p>
+
+<div class="workspace">
+
+<section class="panel">
+
+<h3>CONFIGURATION</h3>
+
+<label>UPLOAD YOUR PHOTO</label>
+<input type="file" id="upload" accept="image/*">
+
+<label>CODE DENSITY</label>
+<input type="range" id="density" min="100" max="260" value="190">
+<div id="densityValue" class="status">190 columns</div>
+
+<label>FONT SIZE</label>
+<input type="range" id="fontSize" min="5" max="11" value="7">
+
+<label>CONTRAST</label>
+<input type="range" id="contrast" min="70" max="180" value="125">
+
+<label>COLOR PALETTE</label>
+<select id="palette" style="width:100%;padding:10px;background:#242630;color:white;border:0;border-radius:7px">
+<option value="warm">Orange / Red / Purple</option>
+<option value="neon">Neon Cyberpunk</option>
+<option value="green">Matrix Green</option>
+<option value="white">White / Orange</option>
+</select>
+
+<button id="generate">GENERATE PORTRAIT</button>
+<button class="secondary" id="download">DOWNLOAD PNG</button>
+
+<div class="status" id="status">
+Waiting for image...
+</div>
+
+</section>
+
+<section class="preview">
+
+<div class="preview-top">
+<span>● LIVE RENDER</span>
+<span>CODE_ART.JS</span>
+</div>
+
+<canvas id="canvas"></canvas>
+
+</section>
+
+</div>
+</main>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let photo = null;
+
+const codeLines = [
+"const image = await loadImage();",
+"function renderPixel(pixel) {",
+"const color = pixel.rgb;",
+"return process(color);",
+"let brightness = calculate();",
+"if (brightness > 120) {",
+"const result = render();",
+"return result;",
+"} else { continue; }",
+"const canvas = document.querySelector();",
+"async function generateArt() {",
+"let value = pixels[index];",
+"const data = image.data;",
+"for (let i = 0; i < pixels.length; i++) {",
+"console.log('Rendering image');",
+"const output = createCanvas();",
+"function calculateContrast() {",
+"return Math.max(0, value);",
+"const width = window.innerWidth;",
+"let color = '#ff784b';",
+"const pixels = getImageData();",
+"export default function App() {",
+"const state = useState(true);",
+"await Promise.resolve();",
+"const imageData = ctx.getImageData();",
+"let scale = Math.round(value);",
+"function mapColor(rgb) {",
+"const result = pixel * scale;",
+"return { x, y, color };",
+"const element = document.createElement();",
+"if (image.loaded) render();",
+"let opacity = 0.85;",
+"const gradient = createGradient();",
+"const output = generatePortrait();"
+];
+
+function getColor(brightness, palette) {
+
+if (palette === "green") {
+return brightness < 0.35 ? "#164e30" :
+brightness < 0.7 ? "#39c878" : "#a4ffbf";
+}
+
+if (palette === "neon") {
+return brightness < 0.35 ? "#8a4bff" :
+brightness < 0.7 ? "#ff438f" : "#35e9ff";
+}
+
+if (palette === "white") {
+return brightness < 0.35 ? "#a05a54" :
+brightness < 0.7 ? "#ff874f" : "#fff0d8";
+}
+
+return brightness < 0.25 ? "#7040a0" :
+brightness < 0.48 ? "#b64a83" :
+brightness < 0.75 ? "#ed7548" : "#ffd7a0";
+}
+
+upload.addEventListener("change", function(event) {
+
+const file = event.target.files[0];
+
+if (!file) return;
+
+const reader = new FileReader();
+
+reader.onload = function(e) {
+
+const img = new Image();
+
+img.onload = function() {
+photo = img;
+
+document.getElementById("status").textContent =
+"Image successfully loaded. Ready to render.";
+
+};
+
+img.src = e.target.result;
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+document.getElementById("density").addEventListener("input", e => {
+document.getElementById("densityValue").textContent =
+e.target.value + " columns";
+});
+
+document.getElementById("generate").addEventListener("click", function() {
+
+if (!photo) {
+alert("Please upload a photo first.");
+return;
+}
+
+const density = Number(document.getElementById("density").value);
+const font = Number(document.getElementById("fontSize").value);
+const contrast = Number(document.getElementById("contrast").value) / 100;
+const palette = document.getElementById("palette").value;
+
+const cellWidth = font * 0.62;
+const cellHeight = font * 1.5;
+
+const columns = density;
+const rows = Math.round(
+columns * photo.height / photo.width *
+cellWidth / cellHeight
+);
+
+const sample = document.createElement("canvas");
+sample.width = columns;
+sample.height = rows;
+
+const sampleCtx = sample.getContext("2d", {
+willReadFrequently: true
+});
+
+sampleCtx.drawImage(photo, 0, 0, columns, rows);
+
+const pixels = sampleCtx.getImageData(
+0, 0, columns, rows
+).data;
+
+canvas.width = Math.ceil(columns * cellWidth);
+canvas.height = Math.ceil(rows * cellHeight);
+
+ctx.fillStyle = "#050505";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ctx.font = `bold ${font}px monospace`;
+ctx.textBaseline = "top";
+
+document.getElementById("status").textContent =
+"Rendering portrait...";
+
+let index = 0;
+
+for (let y = 0; y < rows; y++) {
+
+for (let x = 0; x < columns; x++) {
+
+const i = (y * columns + x) * 4;
+
+const r = pixels[i];
+const g = pixels[i+1];
+const b = pixels[i+2];
+
+let brightness = (
+0.299 * r + 0.587 * g + 0.114 * b
+) / 255;
+
+brightness = Math.max(0, Math.min(1,
+(brightness - 0.5) * contrast + 0.5
+));
+
+const color = getColor(brightness, palette);
+
+// Use real code fragments, selected according to image brightness.
+const line = codeLines[
+Math.floor((x * 17 + y * 31 + brightness * 100) % codeLines.length)
+];
+
+// Different character groups produce different visual density.
+const fragmentLength = brightness < 0.3 ? 4 :
+brightness < 0.65 ? 6 : 9;
+
+const start = (x * 3 + y * 7) % Math.max(1, line.length - fragmentLength);
+
+const fragment = line.substring(
+start, start + fragmentLength
+);
+
+ctx.fillStyle = color;
+ctx.fillText(
+fragment,
+x * cellWidth,
+y * cellHeight
+);
+
+index++;
+
+}
+}
+
+document.getElementById("status").textContent =
+`Completed! ${columns} × ${rows} code cells rendered.`;
+
+});
+
+document.getElementById("download").addEventListener("click", function() {
+
+if (!photo) {
+alert("Generate a portrait first.");
+return;
+}
+
+const link = document.createElement("a");
+
+link.download = "code-art-portrait.png";
+link.href = canvas.toDataURL("image/png");
+link.click();
+
+});
+
+</script>
+
+</body>
+</html>
