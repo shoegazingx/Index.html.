@@ -351,127 +351,129 @@ function getGlyph(value){
 function render(){
 
  if(!photo){
-  document.getElementById("status").textContent=
-  "Select a photograph first.";
+  document.getElementById("status").textContent =
+   "Select a photograph first.";
   return;
  }
 
- const size=Number(document.getElementById("size").value);
- const columns=Number(document.getElementById("detail").value);
- const contrast=Number(document.getElementById("contrast").value)/100;
- const density=Number(document.getElementById("density").value)/100;
+ const size = Number(document.getElementById("size").value);
+ const columns = Number(document.getElementById("detail").value);
+ const contrast = Number(document.getElementById("contrast").value) / 100;
+ const density = Number(document.getElementById("density").value) / 100;
+ const palette = document.getElementById("palette").value;
+ const background = document.getElementById("background").value;
 
- const palette=document.getElementById("palette").value;
- const background=document.getElementById("background").value;
+ // Use the photograph's original aspect ratio. Each cell is a character.
+ const rows = Math.max(1, Math.round(columns * (photo.height / photo.width) * 0.62));
+ const cellW = size * 0.62;
+ const cellH = size * 1.35;
+ const width = Math.ceil(columns * cellW);
+ const height = Math.ceil(rows * cellH);
+ const scale = 2;
 
- const ratio=photo.height/photo.width;
- const rows=Math.round(columns*ratio*0.65);
+ canvas.width = width * scale;
+ canvas.height = height * scale;
+ ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
- const cellW=size*0.67;
- const cellH=size*1.25;
+ const sample = document.createElement("canvas");
+ sample.width = columns;
+ sample.height = rows;
+ const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+ sampleCtx.drawImage(photo, 0, 0, columns, rows);
 
- const width=columns*cellW;
- const height=rows*cellH;
+ const pixels = sampleCtx.getImageData(0, 0, columns, rows).data;
 
- const scale=2;
+ // Dark background. In Photo mode, retain a subdued photographic underlay.
+ ctx.fillStyle = background === "dark" ? "#171820" : "#050609";
+ ctx.fillRect(0, 0, width, height);
 
- canvas.width=Math.ceil(width*scale);
- canvas.height=Math.ceil(height*scale);
-
- ctx.setTransform(scale,0,0,scale,0,0);
-
- let bg="#050609";
-
- if(background==="dark") bg="#171820";
-
- ctx.fillStyle=bg;
- ctx.fillRect(0,0,width,height);
-
- const sample=document.createElement("canvas");
- sample.width=columns;
- sample.height=rows;
-
- const sampleCtx=sample.getContext("2d",{
-  willReadFrequently:true
- });
-
- sampleCtx.drawImage(photo,0,0,columns,rows);
-
- const pixels=sampleCtx.getImageData(
-  0,0,columns,rows
- ).data;
-
- ctx.font=`${size}px "Courier New",monospace`;
- ctx.textBaseline="top";
-
- let charIndex=0;
-
- for(let y=0;y<rows;y++){
-
-  for(let x=0;x<columns;x++){
-
-   const i=(y*columns+x)*4;
-
-   let r=pixels[i];
-   let g=pixels[i+1];
-   let b=pixels[i+2];
-
-   let light=brightness(r,g,b);
-
-   light=Math.max(0,Math.min(255,
-    128+(light-128)*contrast
-   ));
-
-   const normalized=light/255;
-
-   const glyph=getGlyph(light);
-
-   const codeCharacter=codeChars[
-    (charIndex++)%codeChars.length
-   ];
-
-   const chooseCode=Math.random()<density*.72;
-
-   const character=chooseCode
-    ? (normalized<.25 ? glyph : codeCharacter)
-    : glyph;
-
-   const visible=normalized;
-
-   if(background==="photo"){
-    const darkFactor=.28;
-    const br= Math.round(r*darkFactor);
-    const bg= Math.round(g*darkFactor);
-    const bb= Math.round(b*darkFactor);
-
-    ctx.fillStyle=`rgb(${br},${bg},${bb})`;
-   }
-
-   const color=getColor(
-    r,g,b,palette,
-    Math.min(.99,normalized)
-   );
-
-   ctx.fillStyle=color;
-
-   ctx.globalAlpha=.35+visible*.65;
-
-   ctx.fillText(
-    character,
-    x*cellW,
-    y*cellH
-   );
-
-  }
-
+ if (background === "photo") {
+   ctx.save();
+   ctx.globalAlpha = 0.20;
+   ctx.filter = "brightness(0.30) saturate(0.75)";
+   ctx.drawImage(photo, 0, 0, width, height);
+   ctx.restore();
  }
 
- ctx.globalAlpha=1;
+ ctx.font = `${size}px "Courier New", monospace`;
+ ctx.textBaseline = "top";
 
- rendered=true;
+ // A deterministic stream of genuine code tokens. Brightness selects
+ // token density and visual weight; it does not inject random characters.
+ const tokens = [
+   "const", "function", "return", "async", "await",
+   "=>", "{}", "[]", "()", "=>", "let", "import",
+   "class", "new", "this", "true", "false", "null",
+   "&&", "||", "==", "++", "map", "data", "value",
+   "render", "image", "pixel", "color", "width",
+   "height", "index", "result", "export", "default",
+   "try", "catch", "if", "else", "for", "while",
+   "/* code */", "ctx.fill()", "useEffect()", "JSON",
+   "0xFF", "API", "await fetch()", "console.log()"
+ ];
 
- document.getElementById("status").textContent=
- `${columns} columns · ${rows} rows · ${palette} palette · PNG ready`;
+ const syntax = [
+   "#c586c0", "#569cd6", "#dcdcaa", "#ce9178",
+   "#4ec9b0", "#9cdcfe", "#b5cea8", "#d7dae0"
+ ];
+
+ let tokenIndex = 0;
+
+ for (let y = 0; y < rows; y++) {
+   let x = 0;
+
+   while (x < columns) {
+     const i = (y * columns + x) * 4;
+     const r = pixels[i];
+     const g = pixels[i + 1];
+     const b = pixels[i + 2];
+
+     let light = brightness(r, g, b);
+     light = Math.max(0, Math.min(255, 128 + (light - 128) * contrast));
+     const normalized = light / 255;
+
+     const token = tokens[tokenIndex % tokens.length];
+     tokenIndex++;
+
+     // Dark regions use compact glyphs; highlights use longer code tokens.
+     const tokenText = normalized < 0.18
+       ? (density > 0.65 ? " . " : " ")
+       : normalized < 0.38
+         ? (density > 0.45 ? "{" : "·")
+         : token;
+
+     const syntaxColor = syntax[tokenIndex % syntax.length];
+
+     let color;
+     if (palette === "original") {
+       color = `rgb(${r},${g},${b})`;
+     } else {
+       color = getColor(r, g, b, palette, Math.min(0.99, normalized));
+     }
+
+     // Preserve photographic color while adding restrained syntax tones.
+     if (palette === "original" && density > 0.85 && normalized > 0.55) {
+       color = `rgb(${Math.min(255, r + 8)},${Math.min(255, g + 5)},${Math.min(255, b + 10)})`;
+     }
+
+     ctx.fillStyle = color;
+     ctx.globalAlpha = 0.38 + normalized * 0.62;
+
+     // Use tokens, not randomly selected single characters.
+     ctx.fillText(tokenText, x * cellW, y * cellH);
+
+     const advance = Math.max(1, Math.ceil(
+       ctx.measureText(tokenText).width / cellW
+     ));
+     x += advance;
+   }
+ }
+
+ ctx.globalAlpha = 1;
+ rendered = true;
+
+ document.getElementById("status").textContent =
+   `${columns} columns · ${rows} rows · ${palette} colors · PNG ready`;
 }
 
 document.getElementById("photo").addEventListener(
