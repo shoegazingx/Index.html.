@@ -363,8 +363,55 @@ function render(){
  const palette = document.getElementById("palette").value;
  const background = document.getElementById("background").value;
 
- // Use the photograph's original aspect ratio. Each cell is a character.
- const rows = Math.max(1, Math.round(columns * (photo.height / photo.width) * 0.62));
+ const sourceRows = [
+  "const image = await loadImage(source);",
+  "function processImage(image) {",
+  "    const pixels = image.data;",
+  "    const brightness = calculateBrightness(pixels);",
+  "    return renderCharacter(brightness);",
+  "}",
+  "class PortraitEngine {",
+  "    constructor(settings) {",
+  "        this.settings = settings;",
+  "        this.canvas = createCanvas();",
+  "    }",
+  "    async initialize() {",
+  "        const image = await this.load();",
+  "        return this.transform(image);",
+  "    }",
+  "    calculateBrightness(r, g, b) {",
+  "        return 0.299*r + 0.587*g + 0.114*b;",
+  "    }",
+  "}",
+  "const settings = { quality: 'high', mode: 'portrait' };",
+  "function createComposition(image) {",
+  "    const result = new ImageData(image.width, image.height);",
+  "    return result;",
+  "}",
+  "const processor = new PortraitEngine(settings);",
+  "processor.initialize();",
+  "export default processor;",
+  "// Processing image data and color values",
+  "const context = canvas.getContext('2d');",
+  "for (let index = 0; index < pixels.length; index++) {",
+  "    const color = normalize(pixels[index]);",
+  "    context.fillStyle = color;",
+  "    context.fillRect(x, y, width, height);",
+  "}",
+  "if (image.loaded && canvas.ready) {",
+  "    renderPortrait(image, settings);",
+  "}",
+  "const result = await fetch('/api/portrait');",
+  "const data = await result.json();",
+  "console.log('Rendering completed');",
+  "return JSON.stringify(data);"
+ ];
+
+ const aspect = photo.height / photo.width;
+ const rows = Math.max(1, Math.round(
+   columns * aspect * 0.62 / 1.35
+ ));
+
  const cellW = size * 0.62;
  const cellH = size * 1.35;
  const width = Math.ceil(columns * cellW);
@@ -375,97 +422,105 @@ function render(){
  canvas.height = height * scale;
  ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
- const sample = document.createElement("canvas");
- sample.width = columns;
- sample.height = rows;
- const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
- sampleCtx.drawImage(photo, 0, 0, columns, rows);
-
- const pixels = sampleCtx.getImageData(0, 0, columns, rows).data;
-
- // Dark background. In Photo mode, retain a subdued photographic underlay.
  ctx.fillStyle = background === "dark" ? "#171820" : "#050609";
  ctx.fillRect(0, 0, width, height);
 
  if (background === "photo") {
    ctx.save();
-   ctx.globalAlpha = 0.20;
-   ctx.filter = "brightness(0.30) saturate(0.75)";
+   ctx.globalAlpha = 0.18;
+   ctx.filter = "brightness(0.28) saturate(0.70)";
    ctx.drawImage(photo, 0, 0, width, height);
    ctx.restore();
  }
 
+ const sample = document.createElement("canvas");
+ sample.width = columns;
+ sample.height = rows;
+
+ const sampleCtx = sample.getContext("2d", {
+   willReadFrequently: true
+ });
+
+ sampleCtx.drawImage(photo, 0, 0, columns, rows);
+
+ const pixels = sampleCtx.getImageData(
+   0, 0, columns, rows
+ ).data;
+
+ const glyphRamp = " .,:;-=+*#%@";
+ const syntaxColors = [
+   "#c586c0", "#569cd6", "#dcdcaa",
+   "#ce9178", "#4ec9b0", "#9cdcfe"
+ ];
+
  ctx.font = `${size}px "Courier New", monospace`;
  ctx.textBaseline = "top";
-
- // A deterministic stream of genuine code tokens. Brightness selects
- // token density and visual weight; it does not inject random characters.
- const tokens = [
-   "const", "function", "return", "async", "await",
-   "=>", "{}", "[]", "()", "=>", "let", "import",
-   "class", "new", "this", "true", "false", "null",
-   "&&", "||", "==", "++", "map", "data", "value",
-   "render", "image", "pixel", "color", "width",
-   "height", "index", "result", "export", "default",
-   "try", "catch", "if", "else", "for", "while",
-   "/* code */", "ctx.fill()", "useEffect()", "JSON",
-   "0xFF", "API", "await fetch()", "console.log()"
- ];
-
- const syntax = [
-   "#c586c0", "#569cd6", "#dcdcaa", "#ce9178",
-   "#4ec9b0", "#9cdcfe", "#b5cea8", "#d7dae0"
- ];
-
- let tokenIndex = 0;
+ ctx.textAlign = "left";
 
  for (let y = 0; y < rows; y++) {
-   let x = 0;
 
-   while (x < columns) {
+   const sourceLine = sourceRows[y % sourceRows.length];
+
+   for (let x = 0; x < columns; x++) {
+
      const i = (y * columns + x) * 4;
      const r = pixels[i];
      const g = pixels[i + 1];
      const b = pixels[i + 2];
 
      let light = brightness(r, g, b);
-     light = Math.max(0, Math.min(255, 128 + (light - 128) * contrast));
+     light = Math.max(0, Math.min(
+       255, 128 + (light - 128) * contrast
+     ));
+
      const normalized = light / 255;
 
-     const token = tokens[tokenIndex % tokens.length];
-     tokenIndex++;
+     // One source-code character per fixed-width cell keeps
+     // the portrait aligned and prevents overlapping tokens.
+     let character = sourceLine[x % sourceLine.length] || " ";
 
-     // Dark regions use compact glyphs; highlights use longer code tokens.
-     const tokenText = normalized < 0.18
-       ? (density > 0.65 ? " . " : " ")
-       : normalized < 0.38
-         ? (density > 0.45 ? "{" : "·")
-         : token;
+     const blankThreshold = Math.max(0.015, 0.17 - density * 0.0012);
 
-     const syntaxColor = syntax[tokenIndex % syntax.length];
-
-     let color;
-     if (palette === "original") {
-       color = `rgb(${r},${g},${b})`;
-     } else {
-       color = getColor(r, g, b, palette, Math.min(0.99, normalized));
+     if (normalized < blankThreshold) {
+       character = " ";
+     } else if (normalized < 0.28 && character.trim() === "") {
+       character = glyphRamp[
+         Math.max(1, Math.floor(normalized * (glyphRamp.length - 1)))
+       ];
+     } else if (character === " " && normalized > 0.50) {
+       character = " ";
      }
 
-     // Preserve photographic color while adding restrained syntax tones.
-     if (palette === "original" && density > 0.85 && normalized > 0.55) {
-       color = `rgb(${Math.min(255, r + 8)},${Math.min(255, g + 5)},${Math.min(255, b + 10)})`;
+     let color = getColor(
+       r, g, b, palette,
+       Math.min(0.99, normalized)
+     );
+
+     // The photo remains the dominant color source.
+     // Sparse syntax accents give it a programming-text look.
+     if (palette === "original" && character.trim() !== "" &&
+         (/[{}()[\];=<>]/.test(character))) {
+       color = syntaxColors[(x + y) % syntaxColors.length];
+       const tint = 0.10;
+       const match = color.match(/^#([0-9a-f]{6})$/i);
+       if (match) {
+         const hex = match[1];
+         const sr = parseInt(hex.slice(0,2),16);
+         const sg = parseInt(hex.slice(2,4),16);
+         const sb = parseInt(hex.slice(4,6),16);
+         const rr = Math.round(r * (1-tint) + sr * tint);
+         const gg = Math.round(g * (1-tint) + sg * tint);
+         const bb = Math.round(b * (1-tint) + sb * tint);
+         color = `rgb(${rr},${gg},${bb})`;
+       }
      }
+
+     ctx.globalAlpha = character.trim() === ""
+       ? 0
+       : 0.30 + normalized * 0.70;
 
      ctx.fillStyle = color;
-     ctx.globalAlpha = 0.38 + normalized * 0.62;
-
-     // Use tokens, not randomly selected single characters.
-     ctx.fillText(tokenText, x * cellW, y * cellH);
-
-     const advance = Math.max(1, Math.ceil(
-       ctx.measureText(tokenText).width / cellW
-     ));
-     x += advance;
+     ctx.fillText(character, x * cellW, y * cellH);
    }
  }
 
@@ -473,7 +528,7 @@ function render(){
  rendered = true;
 
  document.getElementById("status").textContent =
-   `${columns} columns · ${rows} rows · ${palette} colors · PNG ready`;
+   `Portrait rendered · ${columns} columns × ${rows} rows · ${palette} palette · PNG ready`;
 }
 
 document.getElementById("photo").addEventListener(
