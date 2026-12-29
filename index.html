@@ -220,8 +220,8 @@ Turn photographs into detailed portraits made entirely of programming characters
 <div class="value" id="contrastValue">115%</div>
 
 <label>IMAGE BRIGHTNESS</label>
-<input type="range" id="lighten" min="90" max="170" value="135">
-<div class="value" id="lightenValue">135%</div>
+<input type="range" id="lighten" min="110" max="190" value="165">
+<div class="value" id="lightenValue">165%</div>
 
 <label>CODE DENSITY</label>
 <input type="range" id="density" min="50" max="150" value="100">
@@ -368,7 +368,6 @@ function render(){
  const palette = document.getElementById("palette").value;
  const background = document.getElementById("background").value;
 
- // Lift shadows with gamma correction while keeping the photo's hue.
  const gamma = 1 / brightnessBoost;
  const liftChannel = value => Math.round(
    255 * Math.pow(Math.max(0, value) / 255, gamma)
@@ -421,8 +420,7 @@ function render(){
  const aspect = photo.height / photo.width;
  const rows = Math.max(1, Math.round(
    columns * aspect * 0.62 / 1.35
-  ));
-
+ ));
  const cellW = size * 0.62;
  const cellH = size * 1.35;
  const width = Math.ceil(columns * cellW);
@@ -438,8 +436,8 @@ function render(){
 
  if (background === "photo") {
    ctx.save();
-   ctx.globalAlpha = 0.28;
-   ctx.filter = "brightness(0.48) saturate(0.82)";
+   ctx.globalAlpha = 0.35;
+   ctx.filter = "brightness(0.62) saturate(0.90)";
    ctx.drawImage(photo, 0, 0, width, height);
    ctx.restore();
  }
@@ -447,16 +445,11 @@ function render(){
  const sample = document.createElement("canvas");
  sample.width = columns;
  sample.height = rows;
-
  const sampleCtx = sample.getContext("2d", {
    willReadFrequently: true
  });
-
  sampleCtx.drawImage(photo, 0, 0, columns, rows);
-
- const pixels = sampleCtx.getImageData(
-   0, 0, columns, rows
- ).data;
+ const pixels = sampleCtx.getImageData(0, 0, columns, rows).data;
 
  const glyphRamp = " .,:;-=+*#%@";
  const syntaxColors = [
@@ -469,69 +462,59 @@ function render(){
  ctx.textAlign = "left";
 
  for (let y = 0; y < rows; y++) {
-
    const sourceLine = sourceRows[y % sourceRows.length];
 
    for (let x = 0; x < columns; x++) {
-
      const i = (y * columns + x) * 4;
      const rawR = pixels[i];
      const rawG = pixels[i + 1];
      const rawB = pixels[i + 2];
 
-     // Brighten the RGB channels, not just the text opacity.
-     const r = liftChannel(rawR);
-     const g = liftChannel(rawG);
-     const b = liftChannel(rawB);
+     let r = liftChannel(rawR);
+     let g = liftChannel(rawG);
+     let b = liftChannel(rawB);
 
      let light = brightness(r, g, b);
      light = Math.max(0, Math.min(
        255, 128 + (light - 128) * contrast
      ));
-
      const normalized = light / 255;
 
-     // Keep code letters where possible; replace source indentation
-     // with a luminance glyph so highlights don't disappear as blanks.
      let character = sourceLine[x % sourceLine.length] || " ";
 
-     if (character === " " && normalized > (0.035 + (1-density)*0.10)) {
-       const glyphIndex = Math.max(
-         1,
-         Math.min(glyphRamp.length - 1,
-           Math.floor(normalized * (glyphRamp.length - 1))
-         )
-       );
+     // Replace source-code spaces with luminance glyphs so the
+     // portrait is not lost in the blank spaces between code words.
+     if (character === " " && normalized > 0.012) {
+       const glyphIndex = Math.max(1, Math.min(
+         glyphRamp.length - 1,
+         Math.floor(Math.pow(normalized, 0.72) * (glyphRamp.length - 1))
+       ));
        character = glyphRamp[glyphIndex];
      }
 
-     // Retain a small number of truly dark pixels, but don't erase
-     // most of the face as the previous renderer did.
-     if (normalized < 0.025) {
-       character = " ";
+     if (normalized < 0.012) character = " ";
+
+     let color;
+     if (palette === "original") {
+       // Lift the RGB ink toward a soft ivory while retaining its hue.
+       const highlightMix = 0.34 + normalized * 0.25;
+       r = Math.round(r * (1 - highlightMix) + 248 * highlightMix);
+       g = Math.round(g * (1 - highlightMix) + 246 * highlightMix);
+       b = Math.round(b * (1 - highlightMix) + 242 * highlightMix);
+       color = `rgb(${r},${g},${b})`;
+     } else {
+       color = getColor(r, g, b, palette, Math.min(0.99, normalized));
      }
 
-     let color = getColor(
-       r, g, b, palette,
-       Math.min(0.99, normalized)
-     );
-
-     // Restrained syntax-color accents, blended with the photo.
-     if (palette === "original" && character.trim() !== "" &&
-         /[{}()[\];=<>]/.test(character)) {
+     if (character.trim() !== "" && /[{}()[\];=<>]/.test(character)) {
        const syntax = syntaxColors[(x + y) % syntaxColors.length];
-       const hex = syntax.slice(1);
-       const sr = parseInt(hex.slice(0,2),16);
-       const sg = parseInt(hex.slice(2,4),16);
-       const sb = parseInt(hex.slice(4,6),16);
-       const tint = 0.16;
-       color = `rgb(${Math.round(r*(1-tint)+sr*tint)},${Math.round(g*(1-tint)+sg*tint)},${Math.round(b*(1-tint)+sb*tint)})`;
+       if (palette !== "original") color = syntax;
      }
 
-     // Stronger minimum opacity makes shadow details readable.
+     // Keep characters clearly visible even in the midtones.
      ctx.globalAlpha = character.trim() === ""
        ? 0
-       : 0.68 + normalized * 0.32;
+       : 0.88 + normalized * 0.12;
 
      ctx.fillStyle = color;
      ctx.fillText(character, x * cellW, y * cellH);
@@ -542,7 +525,7 @@ function render(){
  rendered = true;
 
  document.getElementById("status").textContent =
-   `Brighter portrait · ${columns} columns × ${rows} rows · brightness ${Math.round(brightnessBoost*100)}% · PNG ready`;
+   `High-visibility portrait · ${columns} columns × ${rows} rows · brightness ${Math.round(brightnessBoost*100)}% · PNG ready`;
 }
 
 document.getElementById("photo").addEventListener(
